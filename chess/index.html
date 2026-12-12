@@ -781,7 +781,7 @@ function renderGraph(){const sv=$('#graph');const W=sv.clientWidth||320,H=110,n=
 const ro=new ResizeObserver(()=>{if(R&&R.done)renderGraph()});ro.observe($('#graph'));
 $('#graph').addEventListener('pointerdown',e=>{if(!R||!R.done)return;const b=e.currentTarget.getBoundingClientRect();goRev(Math.round((e.clientX-b.left)/b.width*(R.fens.length-1)))});
 function renderRList(){let o='';for(let i=1;i<R.fens.length;i+=2){o+=`<span class="n">${(i+1)/2}.</span>`;for(const j of[i,i+1]){if(j>=R.fens.length){o+='<span></span>';continue}
- o+=`<button data-i="${j}" class="${R.idx===j?'cur':''}">${ico(R.cls[j].k)}${R.hist[j-1].san}</button>`}}$('#rlist').innerHTML=o;const c=$('#rlist .cur');if(c)c.scrollIntoView({block:'nearest'})}
+ o+=`<button data-i="${j}" class="${R.idx===j?'cur':''}">${ico(R.cls[j].k)}${R.hist[j-1].san}</button>`}}$('#rlist').innerHTML=o;const L=$('#rlist'),c=L.querySelector('.cur');if(c){const lr=L.getBoundingClientRect(),cr=c.getBoundingClientRect();if(cr.top<lr.top)L.scrollTop-=lr.top-cr.top+8;else if(cr.bottom>lr.bottom)L.scrollTop+=cr.bottom-lr.bottom+8}}
 $('#rlist').onclick=e=>{const b=e.target.closest('[data-i]');if(b)goRev(+b.dataset.i)};
 function goRev(i){if(!R||!R.done)return;R.retry=null;R.idx=Math.max(0,Math.min(R.fens.length-1,i));showRev();renderRList();renderGraph()}
 function showRev(){render();const i=R.idx;const el=$('#rcoach');
