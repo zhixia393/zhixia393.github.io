@@ -1,90 +1,258 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#C0322A">
-<title>My apps</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<meta name="theme-color" content="#101820">
+<title>Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#E6ECF0;--card:#fff;--ink:#14202B;--mut:#5B6B79;--line:#CBD5DC;--acc:#C0322A;--on:#fff;--soft:#E1E8ED;--ok:#2B7A57;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0F161C;--card:#18222B;--ink:#E7EDF2;--mut:#8FA0AE;--line:#2A3844;--acc:#E5574B;--on:#14202B;--soft:#223039;--ok:#4DB487;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:460px;margin:0 auto;padding:40px 16px 60px}
-h1{font:700 44px/1 'Barlow Condensed',Impact,sans-serif;margin:0 0 6px}
-h2{font:600 24px/1.1 'Barlow Condensed',Impact,sans-serif;margin:0 0 12px}
-.mut{color:var(--mut)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%;min-height:46px}
-button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:12px 14px;min-height:46px}
-.big{width:100%;background:var(--acc);color:var(--on);font-size:17px;margin-top:16px}
-.link{background:none;color:var(--acc);padding:8px 0;min-height:0}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:4px;gap:4px}
-.tabs button{background:none;color:var(--mut)}.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink)}
-#msg{min-height:22px;margin:10px 0 0;font-size:15px}
+:root{--ink:#101820;--bg:#f3f5f8;--card:#fff;--txt:#14202b;--mut:#5e6b78;--line:#dde3ea;--acc:#ff5a4e;--acc2:#e6453a;--ok:#1f9d6b;--err:#d63c3c;--field:#f7f9fb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1218;--card:#151e27;--txt:#e8eef3;--mut:#95a3b1;--line:#26333f;--field:#101820;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.apps{display:grid;gap:12px}
-.app{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.app:hover{border-color:var(--acc)}
-.app i{font-style:normal;width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font:700 30px 'Barlow Condensed',sans-serif;flex:none}
-.app b{display:block;font:600 26px/1.05 'Barlow Condensed',sans-serif}.app span{color:var(--mut);font-size:15px}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+.logo i svg{width:20px;height:20px;fill:#fff}
+.ico{width:100%;height:100%;fill:currentColor}
 </style></head>
-<body><main>
-<h1>My apps</h1>
-<p class="mut" id="sub">Sign in to sync your workouts across devices.</p>
+<body>
 
-<section id="authBox" class="card">
-  <div class="tabs" id="mode"><button data-m="up" aria-pressed="true">Sign up</button><button data-m="in" aria-pressed="false">Log in</button></div>
-  <form id="f" novalidate>
-    <label for="em" id="emL">Email</label><input id="em" type="email" autocomplete="email" required>
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required>
-    <button class="big" id="go" type="submit">Create account</button>
-  </form>
-  <p id="msg" class="mut" role="status"></p>
-  <button class="link" id="forgot" type="button" hidden>Forgot password?</button>
-</section>
+<style>
+.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.auth{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.hero{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 28px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:22px}
+.hero::before{content:"";position:absolute;right:-20%;top:-30%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#ff5a4e55,transparent 65%)}
+.hero::after{content:"";position:absolute;left:-25%;bottom:-35%;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,#3c7dff33,transparent 65%)}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.hero p{margin:0;color:#b8c4cf;max-width:30em;font-size:17px}
+.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:520px}
+.mini{border-radius:16px;padding:14px;color:#fff;display:grid;gap:10px;box-shadow:0 12px 30px #0006;transform:rotate(var(--r,0deg))}
+.mini span{width:40px;height:40px;border-radius:11px;background:#ffffff26;display:grid;place-items:center;padding:8px}
+.mini b{font-size:16px;line-height:1.2}
+.mini small{opacity:.8;font-size:13px}
+@media(max-width:899px){.hero{padding-bottom:64px}.hero .stack{display:none}.hero p{font-size:16px}}
+@media(min-width:900px){.hero{padding:40px 48px;justify-content:space-between;min-height:100vh}}
+.side{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;padding:0 16px 40px}
+@media(min-width:900px){.side{align-items:center;padding:40px}}
+.panel{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 20px 50px #0b14201f;margin-top:-40px}
+@media(min-width:900px){.panel{margin-top:0;padding:34px 32px}}
+.panel h2{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
+.panel .sub{margin:0 0 20px;color:var(--mut);font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--txt);box-shadow:0 1px 4px #0b142026}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.inp{position:relative}
+.inp input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);padding:0 14px 0 44px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.inp input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px #ff5a4e22}
+.inp>svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:var(--mut);pointer-events:none}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+.eye svg{width:20px;height:20px;fill:currentColor}
+.inp.pw input{padding-right:48px}
+.meter{display:flex;gap:4px;margin-top:8px}.meter i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .2s}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-2px 0 16px}
+.lnk{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;padding:6px 0;font-size:14px}
+.cta{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s,transform .1s}
+.cta:hover{background:var(--acc2)}.cta:active{transform:scale(.99)}.cta:disabled{opacity:.7;cursor:default}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid #fff6;border-top-color:#fff;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note{border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px;display:flex;gap:10px;align-items:flex-start}
+.note.err{background:#d63c3c18;color:var(--err)}.note.ok{background:#1f9d6b18;color:var(--ok)}
+.note svg{width:18px;height:18px;fill:currentColor;flex:none;margin-top:1px}
+.foot{text-align:center;color:var(--mut);font-size:14px;margin-top:18px}
+.sent{text-align:center}
+.sent .big{width:64px;height:64px;border-radius:50%;background:#1f9d6b1f;display:grid;place-items:center;margin:4px auto 14px;padding:16px;color:var(--ok)}
+.sent .big svg{width:100%;height:100%;fill:currentColor}
+</style>
+<div class="auth" id="authView" hidden>
+  <section class="hero">
+    <a class="logo" href="./"><i><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>My apps</a>
+    <div style="display:grid;gap:14px">
+      <h1>All your apps, one sign-in.</h1>
+      <p>Your workouts sync across every device. New apps show up here as they're added.</p>
+    </div>
+    <div class="stack" id="heroApps"></div>
+  </section>
+  <section class="side">
+    <div class="panel" id="panel"></div>
+  </section>
+</div>
 
-<section id="home" hidden>
-  <div class="who"><span class="mut">Signed in as <b id="email"></b></span><button class="link" id="out" type="button">Sign out</button></div>
-  <div class="apps" style="margin-top:12px">
-    <a class="app" href="logger/"><i style="background:var(--acc);color:var(--on)">S</i><div><b>Setlog</b><span>Workout logger: sets, routines, records</span></div></a>
-    <a class="app" href="chess/"><i style="background:#ecd8b6;color:#2a1a10">&#9822;&#xFE0E;</i><div><b>Gambit chess</b><span>Bots, puzzles, coach and game review</span></div></a>
-  </div>
-</section>
+<style>
+.dash{min-height:100%}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .in{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{position:relative}
+.av{width:42px;height:42px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+@media(prefers-color-scheme:dark){.av{background:var(--acc)}}
+.menu{position:absolute;right:0;top:50px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #0b142030;padding:8px;width:260px}
+.menu .em{padding:10px 12px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:6px;overflow-wrap:anywhere}
+.menu .em b{display:block;color:var(--txt);font-size:15px}
+.menu button{width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:11px 12px;cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:center}
+.menu button:hover{background:var(--field)}
+.menu svg{width:18px;height:18px;fill:currentColor}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+.greet{background:var(--ink);color:#fff;border-radius:22px;padding:26px 24px;position:relative;overflow:hidden;margin-bottom:26px}
+.greet::after{content:"";position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ff5a4e66,transparent 65%)}
+.greet>*{position:relative}
+.greet h1{margin:0;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;line-height:1.1}
+.greet p{margin:6px 0 0;color:#b8c4cf}
+.greet .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.greet .chips span{background:#ffffff17;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.head h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.search{position:relative;flex:0 1 260px}
+.search input{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px 0 40px;font-size:16px}
+.search input:focus{outline:0;border-color:var(--acc)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.app{display:flex;flex-direction:column;text-decoration:none;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
+.app:hover,.app:focus-visible{transform:translateY(-3px);box-shadow:0 18px 40px #0b142026;border-color:transparent}
+.app .top{height:130px;background:var(--c);position:relative;display:grid;place-items:center;overflow:hidden}
+.app .top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,#ffffff40,transparent 45%),radial-gradient(circle at 90% 110%,#00000040,transparent 55%)}
+.app .top .ic{position:relative;width:70px;height:70px;border-radius:20px;background:#ffffff26;display:grid;place-items:center;padding:16px;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+.app .badge{position:absolute;left:12px;top:12px;background:#0000003d;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.app .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.app .bd b{font-size:19px;letter-spacing:-.01em}
+.app .bd p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.app .go{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;font-size:15px;color:var(--c)}
+.app .go svg{width:20px;height:20px;fill:currentColor;transition:transform .18s;margin-left:auto}
+@media(prefers-color-scheme:dark){.app .go{color:var(--txt)}}
+.app:hover .go svg{transform:translateX(4px)}
+.last{font-size:12px;color:var(--mut);font-weight:600;background:var(--field);border-radius:999px;padding:2px 8px}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:20px;grid-column:1/-1}
+.load{min-height:100vh;display:grid;place-items:center}
+.load .spin{width:34px;height:34px;border-color:var(--line);border-top-color:var(--acc)}
+</style>
+<div class="load" id="loadView"><div class="spin" role="status" aria-label="Loading"></div></div>
 
-<p class="mut" id="guest" style="margin-top:24px">Just want to play? <a href="chess/" style="color:var(--acc)">Open chess without an account</a>.</p>
-</main>
+<div class="dash" id="dashView" hidden>
+  <header class="bar"><div class="in">
+    <a class="logo" href="./"><i><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></i>My apps</a>
+    <div class="me"><button class="av" id="av" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"></button>
+      <div class="menu" id="menu" hidden>
+        <div class="em"><b id="mName"></b><span id="mEmail"></span></div>
+        <button id="bOut"><svg viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5zm6.6 4.6-1.4 1.4 2 2H9v2h8.2l-2 2 1.4 1.4L21 12z"/></svg>Sign out</button>
+      </div>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <section class="greet"><h1 id="hi"></h1><p id="hiSub"></p><div class="chips" id="chips"></div></section>
+    <div class="head"><h2>Your apps</h2><label class="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3m0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10"/></svg><input id="q" type="search" placeholder="Search apps" aria-label="Search apps"></label></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="apps.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APPS=Array.isArray(window.APPS)?window.APPS:[];
+const ICONS={
+ dumbbell:'<rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="4.5" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="8" y="10.8" width="8" height="2.4" rx=".6"/><rect x="16" y="6.5" width="3.5" height="11" rx="1.2"/><rect x="19.5" y="9" width="3" height="6" rx="1"/>',
+ knight:'<path d="M6 21h12v-2.2H6zM8 17.6h8.6c.3-2.8-.6-5.5-2.4-7.7l.9-3.4-2.7 1.1L10 4.8 9.3 7.4 6.2 10.8l.9 2.4 2.6-.9 1.6-1.6c.2 1.9-.9 3.8-3.3 6.9"/>',
+ note:'<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m8 1.5V8h4.5zM7 12v2h10v-2zm0 4v2h7v-2z"/>',
+ chart:'<path d="M3 3h2v16h16v2H3zm4 10h3v5H7zm5-5h3v10h-3zm5 3h3v7h-3z"/>',
+ calendar:'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zm2 2h4v4H7z"/>',
+ star:'<path d="m12 2 3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.1 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/>',
+ music:'<path d="M9 3h12v13.5a3.5 3.5 0 1 1-2-3.2V7h-8v11.5A3.5 3.5 0 1 1 9 15.3z"/>',
+ book:'<path d="M4 3h7a3 3 0 0 1 2 .8A3 3 0 0 1 15 3h5v16h-5a2 2 0 0 0-2 2h-2a2 2 0 0 0-2-2H4zm2 2v12h3c.7 0 1.4.2 2 .5V6a1 1 0 0 0-1-1zm12 0h-3a1 1 0 0 0-1 1v11.5c.6-.3 1.3-.5 2-.5h2z"/>',
+ wallet:'<path d="M4 5h14a2 2 0 0 1 2 2v1h1v8h-1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m12 5a2 2 0 1 0 0 4h3v-4z"/>',
+ grid:'<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>'};
+const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.grid}</svg>`;
+const SVG={mail:'<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1m9 7.2L4.4 7H4v.6l8 5.5 8-5.5V7h-.4z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7m0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></svg>',
+ eyeOff:'<svg viewBox="0 0 24 24"><path d="m3.3 2 18.7 18.7-1.4 1.4-3.3-3.3A10 10 0 0 1 12 19c-5 0-9-4.5-10-7a13 13 0 0 1 4-5.2L1.9 3.4zM12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.9 4.1l-3.2-3.2A4 4 0 0 0 11 8.1L8.6 5.7A10 10 0 0 1 12 5m-3.8 6a4 4 0 0 0 4.8 4.8z"/></svg>',
+ err:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m-1 5v7h2V7zm0 9v2h2v-2z"/></svg>',
+ ok:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m-1.2 13.6 6.4-6.4-1.4-1.4-5 5-2.2-2.2-1.4 1.4z"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6z"/></svg>'};
+
+$('#heroApps').innerHTML=APPS.slice(0,4).map((a,i)=>`<div class="mini" style="background:${esc(a.color)};--r:${i%2?2:-2}deg"><span>${icon(a.icon)}</span><div><b>${esc(a.name)}</b><br><small>${esc(a.tag||'')}</small></div></div>`).join('');
+
 const SB=window.supabase?supabase.createClient('https://hzhtiuoqlsxeomecttgd.supabase.co','sb_publishable_gHpIrPo_s6ZYPC4lsBCDjQ_-celACdK'):null;
-let mode='up',recovery=false;
-const msg=t=>{$('#msg').textContent=t||''};
-function setMode(m){mode=m;$('#mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
- $('#go').textContent=m==='up'?'Create account':'Log in';$('#pw').autocomplete=m==='up'?'new-password':'current-password';$('#forgot').hidden=m!=='in';msg('')}
-function show(user){
- if(recovery){$('#authBox').hidden=false;$('#home').hidden=true;$('#mode').hidden=true;$('#em').hidden=true;$('#emL').hidden=true;$('#forgot').hidden=true;$('#go').textContent='Save new password';$('#sub').textContent='Choose a new password.';return}
- $('#mode').hidden=false;$('#em').hidden=false;$('#emL').hidden=false;
- $('#authBox').hidden=!!user;$('#home').hidden=!user;$('#guest').hidden=!!user;
- $('#sub').textContent=user?'Pick an app.':'Sign in to sync your workouts across devices.';
- if(user)$('#email').textContent=user.email||'';else setMode(mode)}
-$('#mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
-$('#f').onsubmit=async e=>{e.preventDefault();if(!SB){msg('Could not reach the sign-in service. Check your connection and reload.');return}
- const em=$('#em').value.trim(),pw=$('#pw').value;
- if(recovery){if(pw.length<8){msg('Use 8 or more characters.');return}msg('One moment…');const r=await SB.auth.updateUser({password:pw});if(r.error){msg(r.error.message);return}recovery=false;msg('');const u=(await SB.auth.getUser()).data.user;show(u);return}
- if(!em||pw.length<8){msg('Enter your email and a password of 8 or more characters.');return}
- msg('One moment…');$('#go').disabled=true;
- const r=mode==='up'?await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/'}}):await SB.auth.signInWithPassword({email:em,password:pw});
- $('#go').disabled=false;
- if(r.error){msg(r.error.message);return}
- if(mode==='up'&&!r.data.session){msg('Account created. Open the confirmation email we sent, then come back and log in.');setMode('in');msg('Account created. Open the confirmation email we sent, then log in here.')}};
-$('#forgot').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg('Type your email above first.');return}
- const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});msg(r.error?r.error.message:'If that email has an account, a reset link is on its way.')};
-$('#out').onclick=()=>SB&&SB.auth.signOut();
-if(!SB){show(null);msg('Could not load the sign-in service. Check your connection and reload.');return}
-SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')recovery=true;show(ses&&ses.user||null)});
+let view='signin',note=null,busy=false,showPw=false,recovery=false,draftEmail='';
+
+function noteHtml(){return note?`<div class="note ${note.t}" role="${note.t==='err'?'alert':'status'}">${SVG[note.t]}<span>${esc(note.m)}</span></div>`:''}
+function field(id,label,type,ic,ac,extra){return `<div class="fld"><label for="${id}">${label}</label><div class="inp${type==='password'?' pw':''}">${SVG[ic]}<input id="${id}" type="${type==='password'&&showPw?'text':type}" autocomplete="${ac}" ${extra||''}>${type==='password'?`<button type="button" class="eye" id="eye" aria-label="${showPw?'Hide':'Show'} password">${showPw?SVG.eyeOff:SVG.eye}</button>`:''}</div></div>`}
+function renderAuth(){const p=$('#panel');const em=($('#em')&&$('#em').value)||draftEmail;
+ if(view==='sent'){p.innerHTML=`<div class="sent"><div class="big">${SVG.mail}</div><h2>Check your email</h2><p class="sub">${esc(note&&note.m||'')}</p><button class="cta" id="back">Back to sign in</button></div>`;$('#back').onclick=()=>{note=null;setView('signin')};return}
+ if(view==='forgot'){p.innerHTML=`<h2>Reset your password</h2><p class="sub">We'll email you a link to choose a new one.</p>${noteHtml()}<form id="f" novalidate>${field('em','Email','email','mail','email','required placeholder="you@example.com"')}<button class="cta" id="go">${busy?'<span class="spin"></span>':''}Send reset link</button></form><p class="foot"><button class="lnk" id="back">Back to sign in</button></p>`;$('#back').onclick=()=>{note=null;setView('signin')}}
+ else if(view==='newpw'){p.innerHTML=`<h2>Choose a new password</h2><p class="sub">Use at least 8 characters.</p>${noteHtml()}<form id="f" novalidate>${field('pw','New password','password','lock','new-password','minlength="8" required')}<div class="meter" id="meter"><i></i><i></i><i></i><i></i></div><div style="height:18px"></div><button class="cta" id="go">${busy?'<span class="spin"></span>':''}Save password</button></form>`}
+ else{const up=view==='signup';
+  p.innerHTML=`<h2>${up?'Create your account':'Welcome back'}</h2><p class="sub">${up?'One account for every app here.':'Sign in to pick up where you left off.'}</p>
+  <div class="seg"><button type="button" data-v="signin" aria-pressed="${!up}">Sign in</button><button type="button" data-v="signup" aria-pressed="${up}">Create account</button></div>
+  ${noteHtml()}<form id="f" novalidate>${field('em','Email','email','mail','email','required placeholder="you@example.com"')}${field('pw','Password','password','lock',up?'new-password':'current-password','minlength="8" required placeholder="'+(up?'At least 8 characters':'Your password')+'"')}
+  ${up?'<div class="meter" id="meter"><i></i><i></i><i></i><i></i></div><div class="hint" id="pwHint">Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.</div><div style="height:16px"></div>':'<div class="row"><span></span><button type="button" class="lnk" id="forgot">Forgot password?</button></div>'}
+  <button class="cta" id="go">${busy?'<span class="spin"></span>':''}${up?'Create account':'Sign in'}</button></form>
+  <p class="foot">${up?'Already have an account? <button class="lnk" data-v="signin">Sign in</button>':'New here? <button class="lnk" data-v="signup">Create an account</button>'}</p>`;
+  p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{note=null;setView(b.dataset.v)});
+  const fg=$('#forgot');if(fg)fg.onclick=()=>{note=null;setView('forgot')}}
+ if($('#em'))$('#em').value=em;
+ $('#go').disabled=busy;
+ const eye=$('#eye');if(eye)eye.onclick=()=>{const v=$('#pw').value;showPw=!showPw;renderAuth();$('#pw').value=v;meter();$('#pw').focus()};
+ const pw=$('#pw');if(pw)pw.oninput=meter;
+ $('#f').onsubmit=submit}
+function strength(v){let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++;if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))s++;return v.length<8?1:Math.max(1,s)}
+function meter(){const m=$('#meter');if(!m)return;const v=$('#pw').value;const s=v?strength(v):0;const col=['#d63c3c','#e8a33a','#7bbf4a','#1f9d6b'];
+ m.querySelectorAll('i').forEach((el,i)=>el.style.background=i<s?col[s-1]:'');const h=$('#pwHint');
+ if(h)h.textContent=!v?'Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.':v.length<8?`${8-v.length} more character${8-v.length===1?'':'s'} needed.`:['Weak','Okay','Good','Strong'][s-1]+' password.'}
+function setView(v){draftEmail=($('#em')&&$('#em').value)||draftEmail;view=v;showPw=false;renderAuth();const f=$('#em')||$('#pw');if(f&&v!=='sent'&&matchMedia('(min-width:900px)').matches)f.focus()}
+async function submit(e){e.preventDefault();if(busy)return;if(!SB){note={t:'err',m:'Could not reach the sign-in service. Check your connection and reload.'};renderAuth();return}
+ const em=$('#em')?$('#em').value.trim():'',pw=$('#pw')?$('#pw').value:'';draftEmail=em||draftEmail;
+ if(view!=='newpw'&&!/^\S+@\S+\.\S+$/.test(em)){note={t:'err',m:'Enter a valid email address.'};renderAuth();$('#em').focus();return}
+ if(view!=='forgot'&&pw.length<8){note={t:'err',m:'Passwords need at least 8 characters.'};renderAuth();$('#pw').value=pw;$('#pw').focus();return}
+ busy=true;note=null;renderAuth();if($('#pw'))$('#pw').value=pw;let r;
+ try{
+  if(view==='signup')r=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+  else if(view==='signin')r=await SB.auth.signInWithPassword({email:em,password:pw});
+  else if(view==='forgot')r=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  else r=await SB.auth.updateUser({password:pw});
+ }catch(x){r={error:{message:'Network error. Check your connection and try again.'}}}
+ busy=false;
+ if(r.error){note={t:'err',m:friendly(r.error.message)};renderAuth();if($('#pw'))$('#pw').value=pw;return}
+ if(view==='signup'&&!r.data.session){note={t:'ok',m:`We sent a confirmation link to ${em}. Open it, then sign in.`};setView('sent');return}
+ if(view==='forgot'){note={t:'ok',m:`If ${em} has an account, a reset link is on its way.`};setView('sent');return}
+ if(view==='newpw'){recovery=false;const u=(await SB.auth.getUser()).data.user;show(u);return}
+ renderAuth()}
+function friendly(m){m=String(m||'Something went wrong.');if(/invalid login/i.test(m))return 'That email and password don’t match. Try again or reset your password.';if(/already registered/i.test(m))return 'That email already has an account. Sign in instead.';if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the link.';return m}
+
+const LAST='home.lastApp';
+function getLast(){try{return localStorage.getItem(LAST)}catch(e){return null}}
+function renderDash(user){const email=user.email||'';const nm=email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'there';
+ $('#av').textContent=(nm[0]||'?').toUpperCase();$('#mName').textContent=nm;$('#mEmail').textContent=email;
+ const h=new Date().getHours();$('#hi').textContent=`${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}, ${nm.split(' ')[0]}`;
+ const last=APPS.find(a=>a.id===getLast());$('#hiSub').textContent=last?`Jump back into ${last.name}, or pick something new.`:'Pick an app to get started.';
+ $('#chips').innerHTML=`<span>${APPS.length} app${APPS.length===1?'':'s'}</span><span>${esc(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</span>`;
+ renderGrid()}
+function renderGrid(){const q=$('#q').value.trim().toLowerCase();const last=getLast();
+ const list=APPS.filter(a=>!q||[a.name,a.desc,a.tag].join(' ').toLowerCase().includes(q));
+ $('#grid').innerHTML=list.length?list.map(a=>`<a class="app" href="${esc(a.path)}" data-id="${esc(a.id)}" style="--c:${esc(a.color)}">
+  <div class="top">${a.tag?`<span class="badge">${esc(a.tag)}</span>`:''}<span class="ic">${icon(a.icon)}</span></div>
+  <div class="bd"><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><div class="go"><span>${a.id===last?'Continue':'Open'}</span>${a.id===last?'<span class="last">Last opened</span>':''}${SVG.arrow}</div></div></a>`).join(''):`<div class="empty">No apps match “${esc(q)}”.</div>`}
+$('#q').oninput=renderGrid;
+$('#grid').addEventListener('click',e=>{const a=e.target.closest('.app');if(a)try{localStorage.setItem(LAST,a.dataset.id)}catch(_){}});
+$('#av').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden;$('#av').setAttribute('aria-expanded',String(!m.hidden))};
+document.addEventListener('click',e=>{if(!e.target.closest('.me')){$('#menu').hidden=true;$('#av').setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#menu').hidden=true});
+$('#bOut').onclick=()=>{$('#menu').hidden=true;SB&&SB.auth.signOut()};
+
+function show(user){$('#loadView').hidden=true;
+ if(recovery){$('#dashView').hidden=true;$('#authView').hidden=false;view='newpw';renderAuth();return}
+ if(user){$('#authView').hidden=true;$('#dashView').hidden=false;document.title='My apps';renderDash(user)}
+ else{$('#dashView').hidden=true;$('#authView').hidden=false;document.title='Sign in';if(view==='newpw')view='signin';renderAuth()}}
+if(!SB){note={t:'err',m:'Could not load the sign-in service. Check your connection and reload.'};show(null);return}
+SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')recovery=true;setTimeout(()=>show(ses&&ses.user||null),0)});
+setTimeout(()=>{if(!$('#loadView').hidden)show(null)},6000);
 })();
 </script>
 </body></html>
