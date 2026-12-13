@@ -232,6 +232,9 @@ async function submit(e){e.preventDefault();if(busy)return;if(!SB){note={t:'err'
  renderAuth()}
 function friendly(m){m=String(m||'Something went wrong.');if(/invalid login/i.test(m))return 'That email and password don’t match. Try again or reset your password.';if(/already registered/i.test(m))return 'That email already has an account. Sign in instead.';if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the link.';return m}
 
+// After sign-in, return to the app page that sent the visitor here (same-site paths only).
+const NEXT=(()=>{const n=new URLSearchParams(location.search).get('next');return n&&/^\/(?![\/\\])/.test(n)&&n!=='/'?n:null})();
+if(NEXT){const a=APPS.find(a=>NEXT.startsWith('/'+a.path));note={t:'ok',m:`Sign in to open ${a?a.name:'that page'}.`}}
 const LAST='home.lastApp';
 function getLast(){try{return localStorage.getItem(LAST)}catch(e){return null}}
 function renderDash(user){const email=user.email||'';const nm=email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'there';
@@ -254,6 +257,7 @@ $('#bOut').onclick=()=>{$('#menu').hidden=true;SB&&SB.auth.signOut()};
 
 function show(user){$('#loadView').hidden=true;
  if(recovery){$('#dashView').hidden=true;$('#authView').hidden=false;view='newpw';renderAuth();return}
+ if(user&&NEXT){location.replace(NEXT);return}
  if(user){$('#authView').hidden=true;$('#dashView').hidden=false;document.title='My apps';renderDash(user)}
  else{$('#dashView').hidden=true;$('#authView').hidden=false;document.title='Sign in';if(view==='newpw')view='signin';renderAuth()}}
 if(!SB){note={t:'err',m:'Could not load the sign-in service. Check your connection and reload.'};show(null);return}
