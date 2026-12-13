@@ -3,6 +3,7 @@
 - `/` sign in, then a list of all apps
 - `/logger/` Setlog workout logger
 - `/chess/` Gambit chess
+- `/meals/` Fuel meal and macro log
 
 ## Adding a new page
 1. Make a folder with an `index.html`, e.g. `notes/index.html`.
