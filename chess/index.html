@@ -210,6 +210,7 @@ select{min-height:44px;border-radius:10px;background:var(--pn2);color:var(--ink)
 .gi div{flex:1}.gi small{color:var(--mu);display:block;font-size:13px}
 .res{font-weight:800;font-size:14px;padding:2px 8px;border-radius:6px;background:var(--ln)}
 .muted{color:var(--mu);font-size:14px}
+#syncNote{margin-bottom:10px}#syncNote a{color:inherit}#syncNote pre{white-space:pre-wrap;font-size:12px;background:rgba(0,0,0,.25);padding:10px;border-radius:8px;margin-top:8px;overflow:auto}
 </style>
     <!-- PUZZLES -->
     <div id="pPuzzles" class="side" hidden>
@@ -258,7 +259,7 @@ select{min-height:44px;border-radius:10px;background:var(--pn2);color:var(--ink)
 
     <!-- GAMES -->
     <div id="pGames" class="side" hidden>
-      <div class="card"><h2>Your games</h2><p class="muted">Saved in this browser on this device.</p><div class="gl" id="glist"></div></div>
+      <div class="card"><h2>Your games</h2><div id="syncNote"></div><div class="gl" id="glist"></div></div>
     </div>
   </aside>
 </main>
@@ -272,6 +273,7 @@ select{min-height:44px;border-radius:10px;background:var(--pn2);color:var(--ink)
 <div class="modal" id="modal" hidden><div class="card"><h2 id="mT"></h2><p class="muted" id="mS"></p><div class="row"><button class="btn pri" id="mRev">Game review</button><button class="btn" id="mNew">New game</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 if(typeof Chess==='undefined'){document.getElementById('eng').textContent='Could not load the chess library — check your connection and reload.'}
 else (()=>{
@@ -283,7 +285,8 @@ const VAL={p:1,n:3,b:3,r:5,q:9,k:100};
 const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CN=c=>c==='w'?'White':'Black', OP=c=>c==='w'?'b':'w';
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='gambit.games'||k==='gambit.pz')cloudDirty()}};
+let CU=null,syncSt='local',syncT=null,syncing=null,applying=false;
 
 const BANDS=[[600,'Beginner','Pip','#9bd36a','Still learning how the pieces move.'],[1000,'Novice','Rosa','#6cc7e8','Loves grabbing pieces, often leaves them hanging.'],[1400,'Intermediate','Theo','#f2c14e','Knows the basics, misses some tactics.'],[1800,'Club player','Iris','#f39a55','Sharp tactics, the odd endgame slip.'],[2200,'Expert','Viktor','#ef6d62','Patient, punishes loose pieces.'],[2600,'Master','Nova','#c08af5','Master strength. Bring your best.'],[3000,'Grandmaster','Titan','#3cc6b4','Grandmaster level engine.'],[9999,'Maximum','Omega','#ecd8b6','Full-strength Stockfish. Good luck.']];
 function bot(elo){const b=BANDS.find(x=>elo<x[0]);const cl=(v,a,z)=>Math.max(a,Math.min(z,v));
@@ -692,7 +695,7 @@ function pzLoad(i){const z=PZ[i];P.i=i;P.g=new Chess(z[0]);P.line=z[2].split(' '
  setTimeout(()=>{if(P.i!==i||P.state!=='intro')return;const m=P.g.move(U(z[1]));P.last=m;snd(m&&m.captured?'cap':'mv');P.state='play';render();
   pzMsg(`<p><b>${CN(P.me)} to move.</b> ${P.mode==='rush'?'Find the best move!':'Find the best move — there’s a tactic here.'}</p>`)},650)}
 function pzRate(win){if(P.mode!=='rated'||P.rated)return;P.rated=true;const pr=PZ[P.i][3];const e=1/(1+10**((pr-PS.r)/400));const d=Math.round(32*((win?1:0)-e));
- PS.r=Math.max(100,PS.r+d);P.delta=d;if(win){PS.streak++;PS.solved++}else PS.streak=0;if(!PS.done.includes(P.i))PS.done.push(P.i);store.set('gambit.pz',PS);renderPzStat()}
+ PS.r=Math.max(100,PS.r+d);P.delta=d;PS.ts=Date.now();if(win){PS.streak++;PS.solved++}else PS.streak=0;if(!PS.done.includes(P.i))PS.done.push(P.i);store.set('gambit.pz',PS);renderPzStat()}
 function pzMove(u){if(P.state!=='play')return;const exp=P.line[P.step];const prevLast=P.last;const m=P.g.move(U(u));if(!m)return;
  const ok=u===exp||(u.length===4&&exp.length===5&&u===exp.slice(0,4)&&exp[4]==='q')||P.g.in_checkmate();
  P.last=m;P.hl=null;P.arrows=[];snd(P.g.in_check()?'chk':m.captured?'cap':'mv');
@@ -824,6 +827,48 @@ function renderGames(){const L=store.get('gambit.games',[]);
  $('#glist').innerHTML=L.length?L.map(x=>{const you=/same device|^Friend$/.test(x.opp)?'':x.col;const won=x.res==='1-0'?'w':x.res==='0-1'?'b':null;const lab=x.res==='1/2-1/2'?'Draw':!won?'Unfinished':you?(won===you?'Win':'Loss'):x.res;
   return `<div class="gi"><span class="res" style="background:${lab==='Win'?'#77b844':lab==='Loss'?'#d9363c':'var(--ln)'}">${lab}</span><div>vs ${esc(x.opp)}<small>${esc(x.date)} · ${esc(x.how||'')}${x.acc?` · accuracy ${x.acc[you||'w'].toFixed(0)}`:''}</small></div><button class="btn" data-g="${x.id}">Review</button></div>`}).join(''):'<p class="muted">No finished games yet. Play one and it will show up here.</p>'}
 $('#glist').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const x=store.get('gambit.games',[]).find(g=>g.id===+b.dataset.g);if(x)reviewPgn(x.pgn)};
+
+/* account sync: games and puzzle progress go to Supabase app_state (app='chess') when signed in; device storage otherwise */
+const SUPA_URL='https://hzhtiuoqlsxeomecttgd.supabase.co',SUPA_KEY='sb_publishable_gHpIrPo_s6ZYPC4lsBCDjQ_-celACdK',APP='chess';
+const SB=window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
+const SYNC_SQL=`create table if not exists public.app_state (
+  user_id uuid not null references auth.users on delete cascade,
+  app text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, app)
+);
+alter table public.app_state enable row level security;
+create policy "own rows" on public.app_state for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+function cloudDirty(){if(!CU||applying)return;clearTimeout(syncT);syncT=setTimeout(cloudSync,1200)}
+function mergeGames(a,b){const m=new Map();for(const g of [...(a||[]),...(b||[])]){if(!g||g.id==null)continue;const o=m.get(g.id);m.set(g.id,o?(o.acc||!g.acc?o:g):g)}return [...m.values()].sort((x,y)=>y.id-x.id).slice(0,60)}
+function mergePz(a,b){a=a||{};b=b||{};const n=(b.ts||0)>(a.ts||0)?b:a;const o=n===a?b:a;
+ return{r:n.r!=null?n.r:(o.r!=null?o.r:800),streak:n.streak||0,solved:Math.max(n.solved||0,o.solved||0),done:[...new Set([...(a.done||[]),...(b.done||[])])],best:Math.max(a.best||0,b.best||0),ts:Math.max(a.ts||0,b.ts||0)}}
+function localData(){return{games:store.get('gambit.games',[]),pz:Object.assign({},PS)}}
+function applyData(d){applying=true;store.set('gambit.games',d.games);Object.assign(PS,d.pz);store.set('gambit.pz',PS);applying=false;
+ if(S.tab==='games')renderGames();if(S.tab==='puzzles'&&P.mode==='rated')renderPzStat()}
+function renderSync(){const el=$('#syncNote');if(!el)return;const mu=t=>`<p class="muted">${t}</p>`;
+ el.innerHTML=syncSt==='ok'?mu('Synced to your account, so your games and puzzle rating follow you to any device.')
+ :syncSt==='busy'?mu('Syncing with your account…')
+ :syncSt==='setup'?mu('Saved on this device only. Account sync needs a one-time setup: run this once in the Supabase SQL editor.')+`<pre>${esc(SYNC_SQL)}</pre>`
+ :syncSt==='err'?mu('Not synced yet. Your games are safe on this device and will sync when your connection is back.')
+ :mu(SB?'Saved on this device. <a href="/">Sign in</a> to keep your games and puzzle rating in your account.':'Saved in this browser on this device.')}
+function syncErr(e){const c=e&&e.code||'';syncSt=(c==='42P01'||c==='PGRST205'||/app_state/.test(e&&e.message||''))?'setup':'err'}
+async function cloudSync(){if(!SB||!CU)return;if(syncing)return syncing.then(()=>cloudSync());const uid=CU.id;
+ syncing=(async()=>{if(syncSt!=='ok')syncSt='busy';renderSync();
+  try{const r=await SB.from('app_state').select('data').eq('user_id',uid).eq('app',APP).maybeSingle();if(r.error)throw r.error;if(!CU||CU.id!==uid)return;
+   const remote=r.data&&r.data.data||null,owner=store.get('gambit.owner',null),loc=localData();
+   // device data from a different account is replaced, not merged into this one
+   const merged=owner&&owner!==uid?{games:mergeGames(remote&&remote.games,[]),pz:mergePz(remote&&remote.pz,{})}:{games:mergeGames(loc.games,remote&&remote.games),pz:mergePz(loc.pz,remote&&remote.pz)};
+   store.set('gambit.owner',uid);applyData(merged);
+   if(JSON.stringify(merged)!==JSON.stringify(remote&&{games:mergeGames(remote.games,[]),pz:mergePz(remote.pz,{})})){
+    const w=await SB.from('app_state').upsert({user_id:uid,app:APP,data:merged,updated_at:new Date().toISOString()});if(w.error)throw w.error}
+   syncSt='ok'}catch(e){syncErr(e)}renderSync()})();
+ try{await syncing}finally{syncing=null}}
+if(SB){SB.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null;if(u&&(!CU||CU.id!==u.id)){CU=u;setTimeout(cloudSync,0)}else if(u)CU=u;else{CU=null;clearTimeout(syncT);syncSt='local';renderSync()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CU)cloudSync()});window.addEventListener('online',()=>{if(CU)cloudSync()})}
+renderSync();
 
 /* restore */
 (function(){const c=store.get('gambit.cur',null);const hm=/^#j-([a-z0-9]{3,12})$/.exec(location.hash||'');
