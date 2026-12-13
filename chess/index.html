@@ -272,6 +272,7 @@ select{min-height:44px;border-radius:10px;background:var(--pn2);color:var(--ink)
 <div class="modal" id="modal" hidden><div class="card"><h2 id="mT"></h2><p class="muted" id="mS"></p><div class="row"><button class="btn pri" id="mRev">Game review</button><button class="btn" id="mNew">New game</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 if(typeof Chess==='undefined'){document.getElementById('eng').textContent='Could not load the chess library — check your connection and reload.'}
 else (()=>{
@@ -641,30 +642,35 @@ $('#bJoin').onclick=()=>{initAudio();const c=$('#joinCode').value.trim().toLower
 /* online play (live room) */
 let ON=null;
 function genCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.random()*a.length|0];return c}
-function leaveOnline(){if(!ON)return;clearInterval(ON.t);try{ON.r&&ON.r.leave()}catch(e){}ON=null;try{if(location.hash.indexOf('#j-')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}renderOn()}
+function leaveOnline(){if(!ON)return;clearInterval(ON.t);try{ON.ch&&SBC&&SBC.removeChannel(ON.ch)}catch(e){}ON=null;try{if(location.hash.indexOf('#j-')===0)history.replaceState(null,'',location.pathname+location.search)}catch(e){}renderOn()}
 function hostOnline(col){newGame(-2,col==='r'?(Math.random()<.5?'w':'b'):col,0);connectOnline(genCode(),true)}
 function joinOnline(code){newGame(-2,'w',0);connectOnline(code,false)}
 function renderOn(err){const el=$('#onCard');if(!isOn()||!ON){el.hidden=true;return}el.hidden=false;if(err)ON.err=err;const e2=ON.err;
  const st=e2?e2:!ON.r?'Connecting…':!ON.peer?(ON.host?'Waiting for your friend to join…':'Looking for the host…'):!ON.synced?'Syncing the board…':`Friend connected. You play ${CN(S.user)}.`;
- el.innerHTML=`<h2 style="font-size:17px">Online game</h2><div class="code">${esc(ON.code)}</div><p>${esc(st)}</p><p class="muted">${ON.host?'Your friend opens this same page (share it with them from the Share menu with permission to interact), taps <b>Play a friend</b>, then <b>Online invite</b>, and enters this code.':'You joined with this code.'}</p><div class="row"><button class="btn" id="cpCode" style="flex:1">Copy code</button><button class="btn" id="leaveOn" style="flex:1">Leave</button></div>`;
+ el.innerHTML=`<h2 style="font-size:17px">Online game</h2><div class="code">${esc(ON.code)}</div><p>${esc(st)}</p><p class="muted">${ON.host?'Send your friend the invite link, or have them open this page, tap <b>Play a friend</b>, then <b>Online invite</b>, and enter this code. No account needed.':'You joined with this code.'}</p><div class="row"><button class="btn" id="cpLink" style="flex:1">Copy invite link</button><button class="btn" id="cpCode" style="flex:1">Copy code</button><button class="btn" id="leaveOn" style="flex:1">Leave</button></div>`;
+ $('#cpLink').onclick=async e=>{const u=location.origin+location.pathname+'#j-'+ON.code;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Play chess with me',url:u})}catch(_){}return}await navigator.clipboard.writeText(u);e.target.textContent='Copied!'}catch(_){e.target.textContent='Link: '+u}};
  $('#cpCode').onclick=async e=>{try{await navigator.clipboard.writeText(ON.code);e.target.textContent='Copied!'}catch(_){e.target.textContent=ON.code}};
  $('#leaveOn').onclick=()=>{leaveOnline();newGame(1000,'w',0)}}
+/* Supabase Realtime: broadcast for moves, presence to see who is in the room. No tables, no sign-in needed. */
+let SBC=null;function sb(){if(!SBC&&window.supabase)try{SBC=supabase.createClient('https://hzhtiuoqlsxeomecttgd.supabase.co','sb_publishable_gHpIrPo_s6ZYPC4lsBCDjQ_-celACdK',{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){SBC=null}return SBC}
+const MYID=Math.random().toString(36).slice(2,10);
 async function connectOnline(code,host){leaveOnline();ON={code,host,peer:false,synced:host,r:null};S.opp=-2;
  try{history.replaceState(null,'','#j-'+code)}catch(e){}renderOn();saveCur();
- let room=null;try{room=(typeof claude!=='undefined'&&claude.use)?await claude.use('room'):null}catch(e){room=null}
- if(!ON||ON.code!==code)return;
- if(!room){renderOn('Online play isn’t available in this view. Both players need to be signed in, and the page must be shared with your friend.');return}
- let r;try{r=await room.join('gambit-'+code)}catch(e){if(ON&&ON.code===code)renderOn('Couldn’t open the game room ('+String(e&&e.code||'error')+').');return}
- if(!ON||ON.code!==code){try{r.leave()}catch(e){}return}ON.r=r;
- const bad=e=>{if(ON&&ON.code===code)renderOn('Connection lost ('+String(e&&e.code||'error')+').')};
- r.on('st',m=>{if(!m.isMe)onState(m.data)},bad);
- r.on('hi',m=>{if(!m.isMe&&ON&&ON.synced)sendState()},bad);
- r.onPeers(ch=>{if(!ON)return;ON.peer=ch.peers.some(p=>!p.isMe);if(ch.joined.some(p=>!p.isMe)&&ON.synced)sendState();renderOn();renderBars()},bad);
- r.presence({seat:host?'host':'guest'}).catch(()=>{});
- ON.t=setInterval(()=>{if(!ON||!ON.r)return;if(ON.synced){if(ON.peer)sendState()}else ON.r.emit('hi',{}).catch(()=>{})},2500);
- if(!host)r.emit('hi',{}).catch(()=>{});renderOn()}
+ const c=sb();
+ if(!c){renderOn('Online play couldn’t load. Check your connection and reload the page.');return}
+ const ch=c.channel('gambit-'+code,{config:{broadcast:{self:false,ack:true},presence:{key:MYID}}});
+ const mine=()=>ON&&ON.code===code&&ON.ch===ch;ON.ch=ch;
+ const others=()=>Object.keys(ch.presenceState()).filter(k=>k!==MYID);
+ ch.on('broadcast',{event:'st'},({payload})=>{if(mine())onState(payload)});
+ ch.on('broadcast',{event:'hi'},()=>{if(mine()&&ON.synced)sendState()});
+ ch.on('presence',{event:'sync'},()=>{if(!mine())return;const was=ON.peer;ON.peer=others().length>0;if(ON.peer&&!was&&ON.synced){sendState();if(!S.over)setCoach(S.g.turn()===S.user?'<p>Your move.</p>':'<p>Waiting for your friend’s move…</p>')}renderOn();renderBars()});
+ ch.subscribe(async(st,err)=>{if(!mine())return;
+  if(st==='SUBSCRIBED'){ON.r=ch;ON.err=null;try{await ch.track({seat:host?'host':'guest'})}catch(e){}if(!host)ch.send({type:'broadcast',event:'hi',payload:{}}).catch(()=>{});renderOn()}
+  else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){ON.r=null;renderOn('Connection lost. Retrying…')}
+  else if(st==='CLOSED'){ON.r=null;renderOn()}});
+ ON.t=setInterval(()=>{if(!mine()||!ON.r)return;if(ON.synced){if(ON.peer)sendState()}else ch.send({type:'broadcast',event:'hi',payload:{}}).catch(()=>{})},2500)}
 function sendState(){if(!ON||!ON.r||!ON.synced)return;const d={v:1,host:ON.host?S.user:OP(S.user),mv:S.g.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')).join(' '),over:S.over||null};
- ON.r.emit('st',d).catch(e=>{if(e&&e.code==='not_permitted')renderOn('You don’t have permission to send moves on this page. Ask the owner to share it with you with permission to interact.')})}
+ ON.r.send({type:'broadcast',event:'st',payload:d}).then(r=>{if(r&&r!=='ok'&&ON)renderOn('Couldn’t send your move ('+r+'). It will retry.')}).catch(()=>{})}
 function onState(d){if(!ON||!d||typeof d!=='object')return;const hostCol=d.host==='b'?'b':'w';
  const mv=typeof d.mv==='string'&&d.mv?d.mv.split(' ').slice(0,700):[];
  const cur=S.g.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
