@@ -1,6 +1,7 @@
 /*
   App list shown on the home page after sign-in.
   To add a new page: create a folder (e.g. notes/index.html), then add one entry below.
+  Put <script src="/guard.js"></script> first in the new page's <head> so signed-out visitors are sent to sign in.
 
   id     short unique name
   name   title on the card

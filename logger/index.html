@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<script src="/guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#C0322A">
 <title>Setlog</title>
@@ -283,7 +284,7 @@ window.addEventListener('online',()=>{if(USER&&!dbReady)enter(USER)});
 if(CLOUD){SB=supabase.createClient(SUPA_URL,SUPA_KEY);ui.loading=true;ui.am='in';render();
 SB.auth.onAuthStateChange((ev,ses)=>{if(ev=='PASSWORD_RECOVERY')recovery=true;
 if(ses&&ses.user){if(!USER||USER.id!=ses.user.id)setTimeout(()=>enter(ses.user),0);else USER=ses.user}
-else if(ev=='SIGNED_OUT'||ev=='INITIAL_SESSION'){clearTimeout(st);USER=null;dbReady=false;S=fresh();ui.loading=false;recovery=false;render()}})}else render();
+else if(ev=='SIGNED_OUT'||ev=='INITIAL_SESSION'){if(window.siteGuard&&!siteGuard.signedIn()){siteGuard.toSignIn();return}clearTimeout(st);USER=null;dbReady=false;S=fresh();ui.loading=false;recovery=false;render()}})}else render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 setInterval(()=>{updRest();const e=$('#el');if(e&&S.cur)e.textContent=fmt(Date.now()-S.cur.start)},1000);
 </script></body></html>
